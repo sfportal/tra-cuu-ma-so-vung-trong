@@ -8,6 +8,14 @@ Trang tĩnh (GitHub Pages) để tra cứu mã vùng trồng và mã cơ sở đ
 - Xem chi tiết từng mã: các mã GACC, ngày hiệu lực, trạng thái, hạn chế theo sản phẩm, có trong nguồn nào, điểm cần kiểm tra.
 - Liên kết trực tiếp tới một mã: `?ma=VN-TGOR-0085`.
 
+## Tra cứu phân bón (`phan-bon/`)
+
+Trang riêng, độc lập, không cần mã PIN: `phan-bon/index.html`. Tra cứu khoảng 29.000 phân bón được công nhận lưu hành (mã số, tên, công ty, mã số doanh nghiệp, số quyết định, thành phần), lọc còn hiệu lực, cây ăn trái, có nhắc sầu riêng, bón lá, loại phân. Liên kết tới một sản phẩm: `phan-bon/#ma-12345`.
+
+- Nguồn: Cơ sở dữ liệu phân bón quốc gia, Cục Trồng trọt và BVTV (http://113.190.254.147/PhanBon/en/phanbonchungnhan), quét ngày 30/11/2026.
+- Dữ liệu: `phan-bon/data/sp.json` (sản phẩm), `tc.json` (tổ chức đăng ký), `hd/NN.json` (hướng dẫn sử dụng, chia theo nghìn mã số, tải khi mở chi tiết).
+- Tình trạng còn hay hết hiệu lực tính theo ngày xem trang.
+
 ## Mã PIN
 
 Vào trang cần nhập mã PIN. Dữ liệu trong repo đã được mã hoá theo mã PIN (AES-GCM, khoá sinh bằng PBKDF2), nên không đọc được nếu không có PIN. Mã PIN không được lưu trong repo. Muốn đổi PIN thì chạy lại lệnh cập nhật dữ liệu với PIN mới.
