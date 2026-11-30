@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Tra cứu hơn 7.200 thuốc bảo vệ thực vật đăng ký tại Việt Nam theo tên thuốc, hoạt chất, công ty, cây trồng, dịch hại; xem nhóm độc, liều lượng và thời gian cách ly (PHI/MRL).">
+<title>Tra cứu thuốc bảo vệ thực vật</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: công cụ tra cứu nghiêm túc như sổ tay kỹ thuật BVTV
+   IDEA: nhãn chai thuốc: tên, hoạt chất, nhóm độc, thời gian cách ly in rõ
+   COLOUR and TYPE: xanh lá đậm chủ đạo, nhấn vàng cảnh báo, Be Vietnam Pro
+   LAYOUT: dải đầu xanh có ô tìm + số liệu, bộ lọc, bảng kết quả, thẻ chi tiết trượt từ phải */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1a14);--ink:light-dark(#11201a,#e7efe9);--mut:light-dark(#5b6b63,#9fb1a7);--line:light-dark(#dfe7e2,#22362c);--g:#0f3d2e;--g2:light-dark(#e8f1ec,#14281f);--y:#f2b705;--ok:light-dark(#137a4b,#4fd18f);--bad:light-dark(#b42318,#ff8a80);--card:light-dark(#fff,#10231a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--g);color:#eef6f1;padding-bottom:28px}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:700}
+.back{display:inline-block;color:#ffe08a;font-size:15px;margin-bottom:10px;text-decoration:none}.back:hover{text-decoration:underline}
+.src{color:#b9d3c5;margin:0 0 22px;font-size:15px;max-width:70ch}.src a{color:#ffe08a}
+.q{display:flex;gap:10px;flex-wrap:wrap}
+.q input{flex:1 1 320px;font:inherit;font-size:18px;padding:14px 18px;border-radius:12px;border:2px solid transparent;background:#fff;color:#11201a;min-height:54px}
+.q input:focus{outline:none;border-color:var(--y)}
+.stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:22px}
+.stats div{font-size:14px;color:#b9d3c5}.stats b{display:block;font-size:clamp(22px,3vw,30px);color:#fff;line-height:1.2;font-weight:700}
+.stats .hl b{color:var(--y)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--g2)}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+select.chip{padding-right:10px;max-width:280px}
+.chip:focus-visible,button:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin:18px 0 10px}
+.bar .n{font-weight:600}.bar .n span{color:var(--mut);font-weight:400}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--g2)}
+td.ten{font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;margin:2px 4px 0 0}
+.t-ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.t-bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.t-sr{background:color-mix(in srgb,var(--y) 28%,transparent);color:light-dark(#6b4e00,#ffd75e)}
+.t-dc{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.ghs{display:inline-block;min-width:22px;text-align:center;font-weight:700;font-size:12px;padding:2px 7px;border-radius:6px;color:#fff;font-variant-numeric:tabular-nums}
+.g1,.g2{background:#b42318}.g3{background:#d9730d}.g4{background:#3f8f3f}.g5{background:#6b7280}.g0{background:#9aa0a6}
+.pg{display:flex;gap:8px;justify-content:center;align-items:center;margin:20px 0 40px;flex-wrap:wrap}
+.empty,.load{padding:48px 0;text-align:center;color:var(--mut)}
+#ov{position:fixed;inset:0;background:rgba(5,15,10,.45);display:none;z-index:9}
+#ov.on{display:block}
+#dt{position:fixed;top:0;right:0;bottom:0;width:min(680px,100%);background:var(--bg);z-index:10;overflow-y:auto;transform:translateX(100%);transition:transform .25s ease;box-shadow:-10px 0 40px rgba(0,0,0,.25)}
+#dt.on{transform:none}
+@media (prefers-reduced-motion:reduce){#dt{transition:none}}
+.lab{border:3px solid var(--g);border-radius:14px;margin:16px;overflow:hidden}
+:root[data-theme=dark] .lab{border-color:#2f6b52}
+.lab-h{background:var(--g);color:#fff;padding:18px 20px}
+.lab-h .code{display:inline-block;background:var(--y);color:#11201a;font-weight:700;padding:4px 12px;border-radius:8px;font-size:15px;margin-bottom:8px}
+.lab-h h2{margin:0;font-size:clamp(22px,3.4vw,30px);line-height:1.15}
+.lab-h p{margin:6px 0 0;color:#cfe3d8;font-size:15px}
+.sec{padding:14px 20px;border-top:1px solid var(--line)}
+.sec h3{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:600}
+dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px}
+dt{color:var(--mut)}dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.use{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.use .uh{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:600;margin-bottom:6px}
+.use .uh .ct{color:var(--g)}:root[data-theme=dark] .use .uh .ct{color:var(--ok)}
+.use .uh .dh{color:var(--mut);font-weight:500}
+.use .ur{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}
+.use .ur span{color:var(--mut)}.use .ur b{font-variant-numeric:tabular-nums}
+.use .cd{font-size:14px;color:var(--mut);margin-top:4px}
+.phi{background:color-mix(in srgb,var(--y) 16%,transparent);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--ink);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 24px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0}
+.note{font-size:13px;color:var(--mut);padding:0 20px 16px}
+footer{color:var(--mut);font-size:13px;padding-top:0}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.4em;margin-inline-start:-8em;color:var(--mut);font-size:13px;font-weight:400}.stack td:empty{display:none}dl{grid-template-columns:1fr}dt{margin-top:6px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <a class="back" href="../">← Tra cứu mã số vùng trồng</a>
+  <h1>Tra cứu thuốc bảo vệ thực vật</h1>
+  <p class="src">Dữ liệu quét từ ứng dụng <b>Thuốc BVTV</b> (danh mục thuốc BVTV được phép sử dụng tại Việt Nam, máy chủ ecofarm), ngày 30/11/2026. Tra theo tên thuốc, hoạt chất, công ty, cây trồng hoặc dịch hại.</p>
+  <form class="q" id="f" role="search">
+   <input id="q" type="search" autocomplete="off" placeholder="Gõ tên thuốc, hoạt chất, công ty, số đăng ký, cây trồng, dịch hại..." aria-label="Tìm thuốc BVTV">
+  </form>
+  <div class="stats" id="stats"><div><b>…</b>đang tải dữ liệu</div></div>
+ </div>
+</header>
+<div class="filters" role="group" aria-label="Bộ lọc">
+ <button class="chip" data-f="hl" data-v="con" aria-pressed="false">Còn hiệu lực</button>
+ <button class="chip" data-f="hl" data-v="het" aria-pressed="false">Hết hiệu lực</button>
+ <button class="chip" data-f="sr" aria-pressed="false">Dùng cho sầu riêng</button>
+ <button class="chip" data-f="doc" aria-pressed="false">Độc cao (GHS 1–3)</button>
+ <select class="chip" id="nhom" aria-label="Nhóm thuốc"><option value="">Mọi nhóm thuốc</option></select>
+ <select class="chip" id="cay" aria-label="Cây trồng"><option value="">Mọi cây trồng</option></select>
+ <button class="chip" id="clr" type="button">Xóa lọc</button>
+</div>
+<main class="band" style="padding-top:0">
+ <div class="wrap">
+  <div class="bar">
+   <div class="n" id="cnt" aria-live="polite"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <select class="btn" id="sort" aria-label="Sắp xếp">
+     <option value="ten">Theo tên A–Z</option>
+     <option value="moi">Mới đăng ký trước</option>
+     <option value="han">Sắp hết hạn trước</option>
+     <option value="nhom">Theo nhóm thuốc</option>
+    </select>
+    <button class="btn" id="copy" type="button">Chép kết quả (dán vào Excel)</button>
+   </div>
+  </div>
+  <table class="stack">
+   <thead><tr><th>Tên thuốc</th><th>Hoạt chất</th><th>Nhóm</th><th>Độc</th><th>Hiệu lực đến</th><th>Đơn vị đăng ký</th></tr></thead>
+   <tbody id="tb"><tr><td colspan="6" class="load">Đang tải hơn 7.200 thuốc BVTV...</td></tr></tbody>
+  </table>
+  <div class="pg" id="pg"></div>
+ </div>
+</main>
+<footer class="band"><div class="wrap">Tra được thuốc chỉ cho biết sản phẩm có trong danh mục thu thập được, không chứng minh chai thuốc đang cầm là hàng thật. "Thời gian cách ly (PHI)" là số ngày từ lần phun cuối đến khi thu hoạch để dư lượng thuốc về mức cho phép — đây là mốc gắn với MRL theo ứng dụng, không phải dư lượng tối đa dạng mg/kg. Đối chiếu bản chính thức của Cục Bảo vệ thực vật trước khi dùng vào hồ sơ. Trang này không phải trang chính thức của cơ quan nhà nước.</div></footer>
+<div id="ov"></div>
+<aside id="dt" role="dialog" aria-modal="true" aria-label="Chi tiết thuốc BVTV"></aside>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
+const pd=s=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s||'');return m?new Date(+m[3],m[2]-1,+m[1]).getTime():0};
+const today=new Date();today.setHours(0,0,0,0);const T=today.getTime();
+const nf=n=>n.toLocaleString('vi-VN');
+let SP=[],TC=[],MF=null,view=[],page=0;const PER=50;
+const st={hl:'',sr:0,doc:0,nhom:'',cay:'',q:'',sort:'ten',oi:null};
+try{Object.assign(st,JSON.parse(localStorage.getItem('tbvtv-loc')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('tbvtv-loc',JSON.stringify({hl:st.hl,sr:st.sr,doc:st.doc,nhom:st.nhom,cay:st.cay,sort:st.sort}))}catch(e){}};
+
+fetch('data/sp.json').then(r=>r.json()).then(sp=>fetch('data/tc.json').then(r=>r.json()).then(tc=>{
+ TC=tc;
+ SP=sp.map(a=>{const den=pd(a[9]);const org=tc[a[10]]||[];const ghs=+a[6]||0;
+  return{hlid:a[0],ten:a[1],sodk:a[2],hc:a[3],hl_:a[4],nhom:a[5],ghs:a[6],who:a[7],tu:a[8],den:a[9],oi:a[10],mi:a[11],cam:a[12],hd:a[13],crops:a[14]||[],pests:a[15]||[],
+   tdn:den,ttu:pd(a[8]),con:den?den>=T:null,sr:(a[14]||[]).some(c=>/sầu riêng/i.test(c)),gcao:ghs>=1&&ghs<=3,
+   k:fold([a[1],a[2],a[3],a[5],org[0],(a[14]||[]).join(' '),(a[15]||[]).join(' '),a[12]?'cấm':''].join(' '))}});
+ const nhom={};SP.forEach(x=>{if(x.nhom)nhom[x.nhom]=(nhom[x.nhom]||0)+1});
+ $('#nhom').insertAdjacentHTML('beforeend',Object.entries(nhom).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<option value="${esc(k)}">${esc(k)} (${nf(n)})</option>`).join(''));
+ const cay={};SP.forEach(x=>x.crops.forEach(c=>{if(c)cay[c]=(cay[c]||0)+1}));
+ $('#cay').insertAdjacentHTML('beforeend',Object.entries(cay).sort((a,b)=>b[1]-a[1]).slice(0,120).map(([k,n])=>`<option value="${esc(k)}">${esc(k)} (${nf(n)})</option>`).join(''));
+ const con=SP.filter(x=>x.con).length;
+ $('#stats').innerHTML=`<div><b>${nf(SP.length)}</b>thuốc BVTV</div><div class="hl"><b>${nf(con)}</b>còn hiệu lực hôm nay</div><div><b>${nf(TC.length)}</b>đơn vị đăng ký</div><div><b>${nf(Object.keys(cay).length)}</b>cây trồng</div>`;
+ syncUI();run();route();
+})).catch(()=>{$('#tb').innerHTML='<tr><td colspan="6" class="empty">Không tải được dữ liệu. Tải lại trang để thử lại.</td></tr>'});
+
+function syncUI(){
+ document.querySelectorAll('.chip[data-f]').forEach(b=>{const f=b.dataset.f;b.setAttribute('aria-pressed',String(f==='hl'?st.hl===b.dataset.v:!!st[f]))});
+ $('#nhom').value=st.nhom;$('#cay').value=st.cay;$('#sort').value=st.sort;$('#q').value=st.q;
+}
+function run(keep){
+ const terms=fold(st.q).split(/\s+/).filter(Boolean);
+ view=SP.filter(x=>(!st.hl||(st.hl==='con'?x.con===true:x.con===false))&&(!st.sr||x.sr)&&(!st.doc||x.gcao)&&(!st.nhom||x.nhom===st.nhom)&&(!st.cay||x.crops.includes(st.cay))&&(st.oi==null||x.oi===st.oi)&&terms.every(t=>x.k.includes(t)));
+ const s=st.sort;
+ if(s==='moi')view.sort((a,b)=>b.ttu-a.ttu);
+ else if(s==='han')view.sort((a,b)=>((b.con===true)-(a.con===true))||(a.tdn-b.tdn));
+ else if(s==='nhom')view.sort((a,b)=>(a.nhom||'').localeCompare(b.nhom||'','vi')||a.ten.localeCompare(b.ten,'vi'));
+ else view.sort((a,b)=>a.ten.localeCompare(b.ten,'vi'));
+ if(!keep)page=0;draw();
+}
+function hieuTag(x){return x.con===null?'<span class="tag">Không rõ hạn</span>':x.con?'<span class="tag t-ok">Còn</span>':'<span class="tag t-bad">Hết</span>'}
+function ghsTag(x){const g=+x.ghs;return x.ghs!==''&&x.ghs!=null?`<span class="ghs g${g>=1&&g<=5?g:0}">${esc(x.ghs)}</span>`:'<span style="color:var(--mut)">–</span>'}
+function draw(){
+ const n=view.length,pages=Math.max(1,Math.ceil(n/PER));page=Math.min(page,pages-1);
+ let extra='';
+ if(st.oi!=null){const c=TC[st.oi]||[];extra=` · của <b>${esc(c[0])}</b> <button class="btn" data-x="oi" type="button">Bỏ lọc đơn vị</button>`}
+ $('#cnt').innerHTML=`${nf(n)} thuốc <span>khớp</span>${extra}`;
+ const rows=view.slice(page*PER,page*PER+PER);
+ $('#tb').innerHTML=rows.length?rows.map(x=>`<tr tabindex="0" data-ma="${esc(x.hlid)}"><td class="ten">${esc(x.ten)}${x.sr?' <span class="tag t-sr">Sầu riêng</span>':''}${x.cam?' <span class="tag t-dc">Cấm/hạn chế</span>':''}</td><td>${esc(x.hc)||'<span style="color:var(--mut)">—</span>'}</td><td>${esc(x.nhom)}</td><td>${ghsTag(x)}</td><td>${esc(x.den||'—')} ${hieuTag(x)}</td><td>${esc((TC[x.oi]||[])[0])}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Không có thuốc nào khớp. Thử bỏ bớt bộ lọc hoặc gõ ít chữ hơn.</td></tr>';
+ $('#pg').innerHTML=pages>1?`<button class="btn" data-p="${page-1}" ${page?'':'disabled'} type="button">Trang trước</button><span>Trang ${page+1} / ${nf(pages)}</span><button class="btn" data-p="${page+1}" ${page<pages-1?'':'disabled'} type="button">Trang sau</button>`:'';
+}
+let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=e.target.value;run()},180)});
+$('#f').addEventListener('submit',e=>e.preventDefault());
+document.querySelectorAll('.chip[data-f]').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;if(f==='hl')st.hl=st.hl===b.dataset.v?'':b.dataset.v;else st[f]=st[f]?0:1;save();syncUI();run()}));
+$('#nhom').addEventListener('change',e=>{st.nhom=e.target.value;save();run()});
+$('#cay').addEventListener('change',e=>{st.cay=e.target.value;save();run()});
+$('#sort').addEventListener('change',e=>{st.sort=e.target.value;save();run()});
+$('#clr').addEventListener('click',()=>{Object.assign(st,{hl:'',sr:0,doc:0,nhom:'',cay:'',q:'',oi:null});save();syncUI();run()});
+$('#pg').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){page=+b.dataset.p;draw();$('#cnt').scrollIntoView({block:'start'})}});
+$('#cnt').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){st.oi=null;run()}});
+$('#tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-ma]');if(r)openD(r.dataset.ma)});
+$('#tb').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-ma]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openD(r.dataset.ma)}});
+$('#copy').addEventListener('click',async()=>{
+ const head=['Tên thuốc','Số đăng ký','Hoạt chất','Hàm lượng','Nhóm thuốc','Độc GHS','Độc WHO','Hiệu lực từ','Hiệu lực đến','Tình trạng','Cây trồng','Dịch hại','Đơn vị đăng ký'];
+ const cl=v=>String(v??'').replace(/[\t\r\n]+/g,' ');
+ const lines=[head.join('\t'),...view.slice(0,8000).map(x=>{const c=TC[x.oi]||[];return[x.ten,x.sodk,x.hc,x.hl_,x.nhom,x.ghs,x.who,x.tu,x.den,x.con===null?'Không rõ':x.con?'Còn':'Hết',x.crops.join(', '),x.pests.join(', '),c[0]].map(cl).join('\t')})];
+ const b=$('#copy'),old=b.textContent;
+ try{await navigator.clipboard.writeText(lines.join('\n'));b.textContent=`Đã chép ${nf(lines.length-1)} dòng`}catch(e){b.textContent='Trình duyệt không cho chép'}
+ setTimeout(()=>b.textContent=old,2500);
+});
+
+const PV={};
+const getPV=hlid=>{const k=String(Math.floor(hlid/1000)).padStart(2,'0');return PV[k]||(PV[k]=fetch(`data/pv/${k}.json`).then(r=>r.json()).catch(()=>{delete PV[k];return{}}))};
+const getMF=()=>MF||(MF=fetch('data/mf.json').then(r=>r.json()).catch(()=>[]));
+let last=null;
+function openD(ma,noHash){
+ const x=SP.find(s=>s.hlid==ma);if(!x)return;
+ last=document.activeElement;const c=TC[x.oi]||[];
+ $('#dt').innerHTML=`<div class="top"><button class="btn" id="cls" type="button">Đóng</button><span style="color:var(--mut);font-size:14px">Số ĐK ${esc(x.sodk||'—')}</span></div>
+ <div class="lab"><div class="lab-h"><span class="code">Thuốc BVTV</span><h2>${esc(x.ten)}</h2><p>${esc(x.nhom||'')}${x.hc?' · '+esc(x.hc):''}</p></div>
+ <div class="sec"><h3>Đăng ký</h3><dl>
+  <dt>Số đăng ký</dt><dd>${esc(x.sodk||'Không ghi')}</dd>
+  <dt>Hiệu lực</dt><dd>${x.tu||x.den?esc(x.tu||'?')+' đến '+esc(x.den||'?'):'Không ghi'} ${hieuTag(x)}</dd></dl></div>
+ <div class="sec"><h3>Thông tin kỹ thuật</h3><dl>
+  <dt>Hoạt chất</dt><dd>${esc(x.hc)||'Không ghi'}</dd>
+  <dt>Hàm lượng</dt><dd>${esc(x.hl_)||'Không ghi'}</dd>
+  <dt>Nhóm thuốc</dt><dd>${esc(x.nhom)||'Không ghi'}</dd>
+  <dt>Nhóm độc</dt><dd>${x.ghs!==''?'GHS '+ghsTag(x):''} ${x.who!==''?' &nbsp; WHO '+esc(x.who):''}${x.ghs===''&&x.who===''?'Không ghi':''}</dd>
+  ${x.cam?'<dt>Lưu ý</dt><dd><span class="tag t-dc">Thuốc bị cấm hoặc hạn chế sử dụng</span></dd>':''}</dl></div>
+ <div class="sec"><h3>Phạm vi sử dụng · liều lượng · thời gian cách ly (PHI)</h3><div id="pv">${x.hd?'Đang tải...':'<p style="color:var(--mut)">Thuốc đang được cập nhật, chưa có phạm vi sử dụng.</p>'}</div></div>
+ <div class="sec"><h3>Đơn vị đăng ký &amp; nhà sản xuất</h3><dl>
+  <dt>Đơn vị đăng ký</dt><dd>${esc(c[0])||'Không ghi'}</dd><dt>Địa chỉ</dt><dd>${esc(c[1])||'—'}</dd>
+  <dt>Nhà sản xuất</dt><dd id="mf-n">…</dd><dt>Địa chỉ SX</dt><dd id="mf-a">…</dd></dl></div></div>
+ <p class="note">PHI (thời gian cách ly) là mốc gắn với MRL theo ứng dụng, tính bằng ngày; không phải dư lượng tối đa dạng mg/kg. Dữ liệu quét ngày 30/11/2026, đối chiếu bản gốc trước khi dùng vào hồ sơ.</p>
+ <div class="acts">
+  <button class="btn" id="b-oi" type="button">Mọi thuốc của đơn vị này</button>
+  <button class="btn" id="b-nh" type="button">Cùng nhóm ${esc(x.nhom||'')}</button>
+  <button class="btn" id="b-cp" type="button">Chép thông tin</button>
+  <a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="http://113.190.254.147/EcoFarm/vi/thuoc/viewthuocmobile?thuocid=${encodeURIComponent(x.hlid)}" target="_blank" rel="noopener">Xem bản gốc</a>
+ </div>`;
+ $('#ov').classList.add('on');$('#dt').classList.add('on');$('#cls').focus();
+ if(!noHash)history.replaceState(null,'','#ma-'+x.hlid);
+ $('#cls').onclick=closeD;
+ $('#b-oi').onclick=()=>{st.oi=x.oi;closeD();run()};
+ $('#b-nh').onclick=()=>{st.nhom=x.nhom||'';st.oi=null;save();syncUI();closeD();run()};
+ $('#b-cp').onclick=async e=>{const t=[`Tên: ${x.ten}`,`Số ĐK: ${x.sodk}`,`Hoạt chất: ${x.hc} (${x.hl_})`,`Nhóm: ${x.nhom}`,`Độc: GHS ${x.ghs}, WHO ${x.who}`,`Hiệu lực: ${x.tu} đến ${x.den}`,`Cây trồng: ${x.crops.join(', ')}`,`Đơn vị đăng ký: ${c[0]}`,`Nguồn: Danh mục thuốc BVTV (ecofarm)`].join('\n');try{await navigator.clipboard.writeText(t);e.target.textContent='Đã chép'}catch(er){e.target.textContent='Không chép được'}};
+ // maker (lazy)
+ getMF().then(mf=>{if($('#dt .lab-h h2')?.textContent!==x.ten)return;const m=mf[x.mi]||[];const nn=$('#mf-n'),na=$('#mf-a');if(nn)nn.textContent=m[0]||'Không ghi';if(na)na.textContent=m[1]||'—'});
+ // usages (lazy)
+ if(x.hd)getPV(x.hlid).then(d=>{const el=$('#pv');if(!el||$('#dt .lab-h h2')?.textContent!==x.ten)return;const us=d[x.hlid]||[];
+  el.innerHTML=us.length?us.map(u=>{const[ct,dh,ll,cl,cd]=u;return`<div class="use"><div class="uh"><span class="ct">🌱 ${esc(ct)||'—'}</span><span class="dh">◆ ${esc(dh)||'—'}</span></div><div class="ur"><div><span>Liều lượng:</span> <b>${esc(ll)||'—'}</b></div><div><span>Cách ly (PHI):</span> <b>${cl!==''?esc(cl)+' ngày':'—'}</b></div></div>${cd?`<div class="cd">Cách dùng: ${esc(cd)}</div>`:''}</div>`}).join(''):'<p style="color:var(--mut)">Không ghi phạm vi sử dụng.</p>'});
+}
+function closeD(){$('#ov').classList.remove('on');$('#dt').classList.remove('on');if(location.hash)history.replaceState(null,'',location.pathname+location.search);last?.focus?.()}
+$('#ov').addEventListener('click',closeD);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dt').classList.contains('on'))closeD()});
+function route(){const m=/^#ma-(\d+)$/.exec(location.hash);if(m)openD(m[1],true)}
+window.addEventListener('hashchange',route);
+}
+</script>
+</body>
+</html>
