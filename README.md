@@ -16,6 +16,14 @@ Trang riêng, độc lập, không cần mã PIN: `phan-bon/index.html`. Tra c�
 - Dữ liệu: `phan-bon/data/sp.json` (sản phẩm), `tc.json` (tổ chức đăng ký), `hd/NN.json` (hướng dẫn sử dụng, chia theo nghìn mã số, tải khi mở chi tiết).
 - Tình trạng còn hay hết hiệu lực tính theo ngày xem trang.
 
+## Tra cứu thuốc BVTV (`thuoc-bvtv/`)
+
+Trang riêng, độc lập, không cần mã PIN: `thuoc-bvtv/index.html`. Tra cứu hơn 7.200 thuốc bảo vệ thực vật trong danh mục (tên thuốc, hoạt chất, công ty, số đăng ký, cây trồng, dịch hại), lọc còn/hết hiệu lực, dùng cho sầu riêng, độc cao (GHS 1–3), theo nhóm thuốc và theo cây trồng. Mở chi tiết để xem nhóm độc GHS/WHO, phạm vi sử dụng kèm **liều lượng và thời gian cách ly (PHI)**, đơn vị đăng ký và nhà sản xuất. Liên kết tới một thuốc: `thuoc-bvtv/#ma-3441` (số là mã ThuốcHLID).
+
+- Nguồn: danh mục thuốc BVTV được phép sử dụng tại Việt Nam, lấy qua API ứng dụng Thuốc BVTV (máy chủ ecofarm, http://113.190.254.147/EcoFarm/), quét ngày 30/11/2026.
+- Dữ liệu: `thuoc-bvtv/data/sp.json` (sản phẩm), `tc.json` (đơn vị đăng ký), `mf.json` (nhà sản xuất, tải khi mở chi tiết), `pv/NN.json` (phạm vi sử dụng + PHI, chia theo nghìn mã, tải khi mở chi tiết).
+- "Thời gian cách ly (PHI)" là mốc gắn với MRL theo ứng dụng (số ngày), không phải dư lượng tối đa dạng mg/kg. Tình trạng còn/hết hiệu lực tính theo ngày xem trang.
+
 ## Mã PIN
 
 Vào trang cần nhập mã PIN. Dữ liệu trong repo đã được mã hoá theo mã PIN (AES-GCM, khoá sinh bằng PBKDF2), nên không đọc được nếu không có PIN. Mã PIN không được lưu trong repo. Muốn đổi PIN thì chạy lại lệnh cập nhật dữ liệu với PIN mới.
