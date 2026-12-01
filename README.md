@@ -24,6 +24,14 @@ Trang riêng, độc lập, không cần mã PIN: `thuoc-bvtv/index.html`. Tra c
 - Dữ liệu: `thuoc-bvtv/data/sp.json` (sản phẩm), `tc.json` (đơn vị đăng ký), `mf.json` (nhà sản xuất, tải khi mở chi tiết), `pv/NN.json` (phạm vi sử dụng + PHI, chia theo nghìn mã, tải khi mở chi tiết).
 - "Thời gian cách ly (PHI)" là mốc gắn với MRL theo ứng dụng (số ngày), không phải dư lượng tối đa dạng mg/kg. Tình trạng còn/hết hiệu lực tính theo ngày xem trang.
 
+## Tra cứu hợp tác xã (`htx/`)
+
+Trang riêng, độc lập, không cần mã PIN: `htx/index.html`. Tra cứu 447 hợp tác xã, tổ hợp tác nông nghiệp ở Đắk Lắk, Lâm Đồng, Sơn La theo tên, cây trồng, xã, mã số thuế; lọc theo tỉnh, nhóm cây trồng, có vùng trồng mã xuất khẩu/nội địa, chứng nhận (VietGAP, 4C...), OCOP, có mã số thuế. Mở chi tiết để xem số vùng mã, diện tích, cơ sở đóng gói, chứng nhận, sản lượng và nguồn kèm liên kết. Liên kết tới một HTX: `htx/#<ten-khong-dau>`.
+
+- Nguồn công khai: AgriMap Đắk Lắk, Liên minh HTX Đắk Lắk (kinh tế tập thể), Chi cục TT&BVTV Đắk Lắk (DS vùng trồng XK 2024), Cổng Nông sản Đà Lạt – Lâm Đồng, Cổng dữ liệu Sơn La. Tổng hợp ngày 01/12/2026.
+- Chỉ đưa thông tin tổ chức. **Không** đưa tên, SĐT, email người đại diện (dữ liệu cá nhân theo NĐ 13/2023), địa chỉ chi tiết, phân loại nội bộ, ghi chú nội bộ, nguồn nội bộ. HTX chỉ có trong nguồn nội bộ thì bỏ.
+- Cập nhật: `pip install openpyxl` rồi `python3 tools/xay_htx.py TongHop_Lead_HTX.xlsx HTX_TayNguyen_MienDong.xlsx 2026-12-01`, lệnh ghi lại `htx/data/htx.json`.
+
 ## Mã PIN
 
 Vào trang cần nhập mã PIN. Dữ liệu trong repo đã được mã hoá theo mã PIN (AES-GCM, khoá sinh bằng PBKDF2), nên không đọc được nếu không có PIN. Mã PIN không được lưu trong repo. Muốn đổi PIN thì chạy lại lệnh cập nhật dữ liệu với PIN mới.

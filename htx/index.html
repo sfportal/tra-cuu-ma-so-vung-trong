@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Tra cứu hợp tác xã nông nghiệp Đắk Lắk, Lâm Đồng, Sơn La theo tên, cây trồng, xã, mã số thuế; xem vùng trồng mã xuất khẩu, chứng nhận, OCOP.">
+<title>Tra cứu hợp tác xã nông nghiệp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Cùng hệ giao diện với trang Tra cứu thuốc BVTV: dải đầu xanh có ô tìm + số liệu,
+   bộ lọc, bảng kết quả, thẻ chi tiết trượt từ phải */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1a14);--ink:light-dark(#11201a,#e7efe9);--mut:light-dark(#5b6b63,#9fb1a7);--line:light-dark(#dfe7e2,#22362c);--g:#0f3d2e;--g2:light-dark(#e8f1ec,#14281f);--y:#f2b705;--ok:light-dark(#137a4b,#4fd18f);--bad:light-dark(#b42318,#ff8a80);--card:light-dark(#fff,#10231a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--g);color:#eef6f1;padding-bottom:28px}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:700}
+.back{display:inline-block;color:#ffe08a;font-size:15px;margin-bottom:10px;text-decoration:none}.back:hover{text-decoration:underline}
+.src{color:#b9d3c5;margin:0 0 22px;font-size:15px;max-width:70ch}.src a{color:#ffe08a}
+.q{display:flex;gap:10px;flex-wrap:wrap}
+.q input{flex:1 1 320px;font:inherit;font-size:18px;padding:14px 18px;border-radius:12px;border:2px solid transparent;background:#fff;color:#11201a;min-height:54px}
+.q input:focus{outline:none;border-color:var(--y)}
+.stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:22px}
+.stats div{font-size:14px;color:#b9d3c5}.stats b{display:block;font-size:clamp(22px,3vw,30px);color:#fff;line-height:1.2;font-weight:700}
+.stats .hl b{color:var(--y)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--g2)}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+select.chip{padding-right:10px;max-width:280px}
+.chip:focus-visible,button:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin:18px 0 10px}
+.bar .n{font-weight:600}.bar .n span{color:var(--mut);font-weight:400}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--g2)}
+td.ten{font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;margin:2px 4px 0 0}
+.t-ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.t-bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.t-sr{background:color-mix(in srgb,var(--y) 28%,transparent);color:light-dark(#6b4e00,#ffd75e)}
+.t-dc{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.pg{display:flex;gap:8px;justify-content:center;align-items:center;margin:20px 0 40px;flex-wrap:wrap}
+.empty,.load{padding:48px 0;text-align:center;color:var(--mut)}
+#ov{position:fixed;inset:0;background:rgba(5,15,10,.45);display:none;z-index:9}
+#ov.on{display:block}
+#dt{position:fixed;top:0;right:0;bottom:0;width:min(680px,100%);background:var(--bg);z-index:10;overflow-y:auto;transform:translateX(100%);transition:transform .25s ease;box-shadow:-10px 0 40px rgba(0,0,0,.25)}
+#dt.on{transform:none}
+@media (prefers-reduced-motion:reduce){#dt{transition:none}}
+.lab{border:3px solid var(--g);border-radius:14px;margin:16px;overflow:hidden}
+:root[data-theme=dark] .lab{border-color:#2f6b52}
+.lab-h{background:var(--g);color:#fff;padding:18px 20px}
+.lab-h .code{display:inline-block;background:var(--y);color:#11201a;font-weight:700;padding:4px 12px;border-radius:8px;font-size:15px;margin-bottom:8px}
+.lab-h h2{margin:0;font-size:clamp(22px,3.4vw,30px);line-height:1.15}
+.lab-h p{margin:6px 0 0;color:#cfe3d8;font-size:15px}
+.sec{padding:14px 20px;border-top:1px solid var(--line)}
+.sec h3{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:600}
+dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px}
+dt{color:var(--mut)}dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 24px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0}
+.note{font-size:13px;color:var(--mut);padding:0 20px 16px}
+footer{color:var(--mut);font-size:13px;padding-top:0}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.4em;margin-inline-start:-8em;color:var(--mut);font-size:13px;font-weight:400}.stack td:empty{display:none}dl{grid-template-columns:1fr}dt{margin-top:6px}}
+.t-xk{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.t-oc{background:color-mix(in srgb,var(--y) 28%,transparent);color:light-dark(#6b4e00,#ffd75e)}
+.t-cn{background:color-mix(in srgb,#2563eb 14%,transparent);color:light-dark(#1d4ed8,#93b4ff)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.src-l a{color:var(--g)}:root[data-theme=dark] .src-l a{color:var(--ok)}
+.src-l li{margin:0 0 4px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <a class="back" href="../">← Tra cứu mã số vùng trồng</a>
+  <h1>Tra cứu hợp tác xã nông nghiệp</h1>
+  <p class="src">Tổng hợp từ nguồn công khai: AgriMap Đắk Lắk, Liên minh HTX Đắk Lắk, Chi cục TT&amp;BVTV Đắk Lắk, Cổng Nông sản Đà Lạt – Lâm Đồng, Cổng dữ liệu Sơn La. Tra theo tên HTX, cây trồng, tỉnh, xã hoặc mã số thuế.</p>
+  <form class="q" id="f" role="search">
+   <input id="q" type="search" autocomplete="off" placeholder="Gõ tên HTX, cây trồng, xã, mã số thuế..." aria-label="Tìm hợp tác xã">
+  </form>
+  <div class="stats" id="stats"><div><b>…</b>đang tải dữ liệu</div></div>
+ </div>
+</header>
+<div class="filters" role="group" aria-label="Bộ lọc">
+ <select class="chip" id="tinh" aria-label="Tỉnh"><option value="">Mọi tỉnh</option></select>
+ <select class="chip" id="cay" aria-label="Cây trồng"><option value="">Mọi cây trồng</option></select>
+ <button class="chip" data-f="xk" aria-pressed="false">Có vùng trồng mã XK</button>
+ <button class="chip" data-f="nd" aria-pressed="false">Có vùng mã nội địa</button>
+ <button class="chip" data-f="cn" aria-pressed="false">Có chứng nhận (VietGAP, 4C...)</button>
+ <button class="chip" data-f="ocop" aria-pressed="false">Có sản phẩm OCOP</button>
+ <button class="chip" data-f="mst" aria-pressed="false">Có mã số thuế</button>
+ <button class="chip" id="clr" type="button">Xóa lọc</button>
+</div>
+<main class="band" style="padding-top:0">
+ <div class="wrap">
+  <div class="bar">
+   <div class="n" id="cnt" aria-live="polite"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <select class="btn" id="sort" aria-label="Sắp xếp">
+     <option value="ten">Theo tên A–Z</option>
+     <option value="xk">Nhiều vùng mã XK trước</option>
+     <option value="dt">Diện tích vùng XK lớn trước</option>
+     <option value="tinh">Theo tỉnh, xã</option>
+    </select>
+    <button class="btn" id="copy" type="button">Chép kết quả (dán vào Excel)</button>
+   </div>
+  </div>
+  <table class="stack">
+   <thead><tr><th>Tên hợp tác xã</th><th>Cây trồng / sản phẩm</th><th>Tỉnh</th><th>Xã / phường</th><th>Vùng mã XK</th><th>Mã số thuế</th></tr></thead>
+   <tbody id="tb"><tr><td colspan="6" class="load">Đang tải danh sách hợp tác xã...</td></tr></tbody>
+  </table>
+  <div class="pg" id="pg"></div>
+ </div>
+</main>
+<footer class="band"><div class="wrap">Danh sách gộp từ các nguồn công khai nêu trên, chưa đầy đủ mọi tỉnh và có thể chưa cập nhật tình trạng hoạt động mới nhất. Xã/phường ghi theo nguồn, có thể là tên trước sáp nhập 01/7/2025. Trang chỉ hiện thông tin tổ chức, không hiện thông tin cá nhân của người đại diện. Kiểm tra tình trạng đăng ký chính thức tại Hệ thống thông tin quốc gia về đăng ký hợp tác xã. Trang này không phải trang chính thức của cơ quan nhà nước.</div></footer>
+<div id="ov"></div>
+<aside id="dt" role="dialog" aria-modal="true" aria-label="Chi tiết hợp tác xã"></aside>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
+const nf=n=>Number(n).toLocaleString('vi-VN');
+const dmy=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${m[3]}/${m[2]}/${m[1]}`:s};
+// Nhóm cây trồng cho bộ lọc: [tên hiển thị, từ khóa (đã bỏ dấu)]
+const NHOM=[['Sầu riêng',/sau rieng|durian/,1],['Cà phê',/ca phe|\bcafe\b|coffee/,1],['Hồ tiêu',/\btieu\b/],['Lúa, gạo',/\blua\b|\bgao\b/],['Rau, củ, quả',/\brau\b|\bcu qua\b|trai cay|hoa qua|\bqua\b/],['Thanh long',/thanh long/,1],['Bơ',/\bbo\b(?! sua)/],['Chanh leo',/chanh leo|chanh day/,1],['Mắc ca',/mac ca|macca/,1],['Ca cao',/ca cao|cacao/,1],['Điều',/\bdieu\b/],['Hoa',/\bhoa\b(?! qua)/],['Chè, trà',/\bche\b(?! bien)|\btra\b/],['Dược liệu',/duoc lieu/,1],['Dâu tằm, tơ lụa',/dau tam|tam to|\bken\b/],['Cây giống',/\bgiong\b/],['Chăn nuôi, thủy sản',/chan nuoi|thuy san|\bheo\b|bo sua/],['Vật tư nông nghiệp',/vat tu/]];
+let D=[],view=[],page=0,NGAY='';const PER=50;
+const st={tinh:'',cay:'',xk:0,nd:0,cn:0,ocop:0,mst:0,q:'',sort:'ten'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('htx-loc')||'{}'))}catch(e){}
+const save=()=>{try{const{q,...o}=st;localStorage.setItem('htx-loc',JSON.stringify(o))}catch(e){}};
+
+fetch('data/htx.json').then(r=>r.json()).then(j=>{
+ NGAY=j.ngay;
+ D=j.htx.map((x,i)=>{const kc=fold([x.cay,(x.khac||[]).join(' ')].join(' ')).replace(/[^a-z0-9]+/g,' '),kn=fold(x.ten).replace(/[^a-z0-9]+/g,' ');
+  return{...x,i,cn:x.cn||[],khac:x.khac||[],nguon:x.nguon||[],nhom:NHOM.filter(([,re,ten])=>re.test(kc)||(ten&&re.test(kn))).map(([n])=>n),
+   k:fold([x.ten,x.tk,x.cay,x.tinh,x.xa,x.mst,x.ocop,x.cn&&x.cn.join(' '),(x.khac||[]).join(' ')].join(' '))}});
+ const tinh={};D.forEach(x=>{if(x.tinh)tinh[x.tinh]=(tinh[x.tinh]||0)+1});
+ $('#tinh').insertAdjacentHTML('beforeend',Object.entries(tinh).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<option value="${esc(k)}">${esc(k)} (${nf(n)})</option>`).join(''));
+ const cay={};D.forEach(x=>x.nhom.forEach(n=>cay[n]=(cay[n]||0)+1));
+ $('#cay').insertAdjacentHTML('beforeend',NHOM.filter(([n])=>cay[n]).map(([n])=>`<option value="${esc(n)}">${esc(n)} (${nf(cay[n])})</option>`).join(''));
+ const xk=D.filter(x=>x.xk).length;
+ $('#stats').innerHTML=`<div><b>${nf(D.length)}</b>hợp tác xã, tổ hợp tác</div><div class="hl"><b>${nf(xk)}</b>có vùng trồng mã xuất khẩu</div><div><b>${nf(Object.keys(tinh).length)}</b>tỉnh</div><div><b>${esc(dmy(NGAY))}</b>ngày tổng hợp</div>`;
+ syncUI();run();route();
+}).catch(()=>{$('#tb').innerHTML='<tr><td colspan="6" class="empty">Không tải được dữ liệu. Tải lại trang để thử lại.</td></tr>'});
+
+function syncUI(){
+ document.querySelectorAll('.chip[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(!!st[b.dataset.f])));
+ $('#tinh').value=st.tinh;$('#cay').value=st.cay;$('#sort').value=st.sort;$('#q').value=st.q;
+ if($('#tinh').value!==st.tinh)st.tinh='';if($('#cay').value!==st.cay)st.cay='';
+}
+function run(){
+ const terms=fold(st.q).replace(/[.\-]/g,' ').split(/\s+/).filter(Boolean);
+ view=D.filter(x=>(!st.tinh||x.tinh===st.tinh)&&(!st.cay||x.nhom.includes(st.cay))&&(!st.xk||x.xk)&&(!st.nd||x.nd)&&(!st.cn||x.cn.length)&&(!st.ocop||x.ocop)&&(!st.mst||x.mst)&&terms.every(t=>x.k.includes(t)));
+ const s=st.sort,byTen=(a,b)=>a.ten.localeCompare(b.ten,'vi');
+ if(s==='xk')view.sort((a,b)=>(b.xk||0)-(a.xk||0)||byTen(a,b));
+ else if(s==='dt')view.sort((a,b)=>(b.dtxk||0)-(a.dtxk||0)||byTen(a,b));
+ else if(s==='tinh')view.sort((a,b)=>(a.tinh||'').localeCompare(b.tinh||'','vi')||(a.xa||'').localeCompare(b.xa||'','vi')||byTen(a,b));
+ else view.sort(byTen);
+ page=0;draw();
+}
+const vungTxt=x=>x.xk?`${nf(x.xk)} vùng${x.dtxk?' · '+nf(x.dtxk)+' ha':''}`:'';
+function tags(x){return(x.xk||x.cn.some(c=>/^Mã số vùng/i.test(c))?' <span class="tag t-xk">Mã vùng XK</span>':'')+[...new Set(x.cn.filter(c=>!/^Mã số vùng/i.test(c)).map(c=>c.split(/[ :]/)[0]))].map(c=>' <span class="tag t-cn">'+esc(c)+'</span>').join('')+(x.ocop?' <span class="tag t-oc">OCOP</span>':'')+(/ngừng|giải thể/i.test(x.tt||'')?' <span class="tag t-bad">'+esc(x.tt)+'</span>':'')}
+function draw(){
+ const n=view.length,pages=Math.max(1,Math.ceil(n/PER));page=Math.min(page,pages-1);
+ $('#cnt').innerHTML=`${nf(n)} hợp tác xã <span>khớp</span>`;
+ const rows=view.slice(page*PER,page*PER+PER);
+ $('#tb').innerHTML=rows.length?rows.map(x=>`<tr tabindex="0" data-i="${x.i}"><td class="ten">${esc(x.ten)}${tags(x)}</td><td>${esc(x.cay)}</td><td>${esc(x.tinh)}</td><td>${esc(x.xa)}</td><td class="num">${vungTxt(x)}</td><td class="num">${esc(x.mst)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Không có hợp tác xã nào khớp. Thử bỏ bớt bộ lọc hoặc gõ ít chữ hơn.</td></tr>';
+ $('#pg').innerHTML=pages>1?`<button class="btn" data-p="${page-1}" ${page?'':'disabled'} type="button">Trang trước</button><span>Trang ${page+1} / ${nf(pages)}</span><button class="btn" data-p="${page+1}" ${page<pages-1?'':'disabled'} type="button">Trang sau</button>`:'';
+}
+let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=e.target.value;run()},150)});
+$('#f').addEventListener('submit',e=>e.preventDefault());
+document.querySelectorAll('.chip[data-f]').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;st[f]=st[f]?0:1;save();syncUI();run()}));
+$('#tinh').addEventListener('change',e=>{st.tinh=e.target.value;save();run()});
+$('#cay').addEventListener('change',e=>{st.cay=e.target.value;save();run()});
+$('#sort').addEventListener('change',e=>{st.sort=e.target.value;save();run()});
+$('#clr').addEventListener('click',()=>{Object.assign(st,{tinh:'',cay:'',xk:0,nd:0,cn:0,ocop:0,mst:0,q:''});save();syncUI();run()});
+$('#pg').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){page=+b.dataset.p;draw();$('#cnt').scrollIntoView({block:'start'})}});
+$('#tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-i]');if(r)openD(+r.dataset.i)});
+$('#tb').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-i]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openD(+r.dataset.i)}});
+$('#copy').addEventListener('click',async()=>{
+ const head=['Tên HTX','Cây trồng / sản phẩm','Tỉnh','Xã / phường','Mã số thuế','Số vùng mã XK','DT vùng XK (ha)','Số vùng mã nội địa','DT vùng nội địa (ha)','Chứng nhận','Sản phẩm OCOP','Cơ sở đóng gói','Diện tích liên kết (ha)','Sản lượng','Tình trạng','Nguồn'];
+ const cl=v=>String(v??'').replace(/[\t\r\n]+/g,' ');
+ const lines=[head.join('\t'),...view.map(x=>[x.ten,x.cay,x.tinh,x.xa,x.mst,x.xk,x.dtxk,x.nd,x.dtnd,x.cn.join('; '),x.ocop,x.dg,x.dtlk,x.sl,x.tt,x.nguon.map(s=>s[0]).join('; ')].map(cl).join('\t'))];
+ const b=$('#copy'),old=b.textContent;
+ try{await navigator.clipboard.writeText(lines.join('\n'));b.textContent=`Đã chép ${nf(lines.length-1)} dòng`}catch(e){b.textContent='Trình duyệt không cho chép'}
+ setTimeout(()=>b.textContent=old,2500);
+});
+
+const slug=x=>fold(x.ten).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const row=(l,v)=>v||v===0?`<dt>${l}</dt><dd>${v}</dd>`:'';
+let last=null;
+function openD(i,noHash){
+ const x=D[i];if(!x)return;last=document.activeElement;
+ const vung=x.xk||x.nd||x.dg;
+ $('#dt').innerHTML=`<div class="top"><button class="btn" id="cls" type="button">Đóng</button><span style="color:var(--mut);font-size:14px">${x.mst?'MST '+esc(x.mst):''}</span></div>
+ <div class="lab"><div class="lab-h"><span class="code">Hợp tác xã</span><h2>${esc(x.ten)}</h2><p>${esc([x.xa,x.tinh].filter(Boolean).join(', '))}</p></div>
+ <div class="sec"><h3>Thông tin tổ chức</h3><dl>
+  ${row('Mã số thuế',esc(x.mst)||'<span style="color:var(--mut)">Nguồn không ghi</span>')}
+  ${row('Cây trồng, sản phẩm',esc(x.cay)||'<span style="color:var(--mut)">Nguồn không ghi</span>')}
+  ${row('Tỉnh',esc(x.tinh))}${row('Xã / phường',esc(x.xa))}
+  ${row('Tình trạng',esc(x.tt))}
+  ${row('Tên khác trong nguồn',esc(x.tk))}</dl></div>
+ ${vung?`<div class="sec"><h3>Vùng trồng, cơ sở đóng gói</h3><dl>
+  ${x.xk?row('Vùng mã xuất khẩu',`${nf(x.xk)} vùng${x.dtxk?' · '+nf(x.dtxk)+' ha':''}`):''}
+  ${x.nd?row('Vùng mã nội địa',`${nf(x.nd)} vùng${x.dtnd?' · '+nf(x.dtnd)+' ha':''}`):''}
+  ${row('Cơ sở đóng gói',esc(x.dg))}</dl></div>`:''}
+ ${x.cn.length||x.ocop||x.dtlk||x.sl||x.khac.length?`<div class="sec"><h3>Chứng nhận, sản xuất</h3><dl>
+  ${x.cn.length?row('Chứng nhận',x.cn.map(c=>`<span class="tag t-cn">${esc(c)}</span>`).join(' ')):''}
+  ${row('Sản phẩm OCOP',esc(x.ocop))}
+  ${x.dtlk?row('Diện tích liên kết',nf(x.dtlk)+' ha'):''}
+  ${row('Sản lượng',esc(x.sl))}
+  ${x.khac.length?row('Khác',esc(x.khac.join('; '))):''}</dl></div>`:''}
+ <div class="sec"><h3>Nguồn</h3><ul class="src-l" style="margin:0;padding-left:20px">${x.nguon.map(([t,u])=>`<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</li>`).join('')}</ul></div></div>
+ <p class="note">Số vùng mã và diện tích theo nguồn công bố, ngày tổng hợp ${esc(dmy(NGAY))}. Việc cấp mã số vùng trồng thuộc thẩm quyền cơ quan quản lý nhà nước; đối chiếu nguồn gốc trước khi dùng vào hồ sơ.</p>
+ <div class="acts">
+  ${x.tinh?`<button class="btn" id="b-t" type="button">Các HTX khác ở ${esc(x.tinh)}</button>`:''}
+  <button class="btn" id="b-cp" type="button">Chép thông tin</button>
+ </div>`;
+ $('#ov').classList.add('on');$('#dt').classList.add('on');$('#cls').focus();
+ if(!noHash)history.replaceState(null,'','#'+slug(x));
+ $('#cls').onclick=closeD;
+ const bt=$('#b-t');if(bt)bt.onclick=()=>{st.tinh=x.tinh;st.q='';save();syncUI();closeD();run()};
+ $('#b-cp').onclick=async e=>{const t=[`Tên: ${x.ten}`,x.mst&&`MST: ${x.mst}`,x.cay&&`Cây trồng: ${x.cay}`,`Địa bàn: ${[x.xa,x.tinh].filter(Boolean).join(', ')}`,x.xk&&`Vùng mã XK: ${vungTxt(x)}`,x.cn.length&&`Chứng nhận: ${x.cn.join('; ')}`,x.ocop&&`OCOP: ${x.ocop}`,`Nguồn: ${x.nguon.map(s=>s[0]).join('; ')}`].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(t);e.target.textContent='Đã chép'}catch(er){e.target.textContent='Không chép được'}};
+}
+function closeD(){$('#ov').classList.remove('on');$('#dt').classList.remove('on');if(location.hash)history.replaceState(null,'',location.pathname+location.search);last?.focus?.()}
+$('#ov').addEventListener('click',closeD);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dt').classList.contains('on'))closeD()});
+function route(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const x=D.find(d=>slug(d)===h);if(x)openD(x.i,true)}
+window.addEventListener('hashchange',route);
+}
+</script>
+</body>
+</html>
