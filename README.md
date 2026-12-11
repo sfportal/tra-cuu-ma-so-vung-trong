@@ -32,6 +32,16 @@ Trang riêng, độc lập, không cần mã PIN: `htx/index.html`. Tra cứu 44
 - Chỉ đưa thông tin tổ chức. **Không** đưa tên, SĐT, email người đại diện (dữ liệu cá nhân theo NĐ 13/2023), địa chỉ chi tiết, phân loại nội bộ, ghi chú nội bộ, nguồn nội bộ. HTX chỉ có trong nguồn nội bộ thì bỏ.
 - Cập nhật: `pip install openpyxl` rồi `python3 tools/xay_htx.py TongHop_Lead_HTX.xlsx HTX_TayNguyen_MienDong.xlsx 2026-12-01`, lệnh ghi lại `htx/data/htx.json`.
 
+## Bản đồ nông nghiệp Đắk Lắk (`ban-do/`)
+
+Trang riêng, độc lập, không cần mã PIN: `ban-do/index.html`. Bản đồ 3D cho 102 xã, phường: thời tiết 7 ngày, cân bằng nước, khí hậu, địa hình, đất, cây trồng, sâu bệnh, lịch và cảnh báo mùa vụ.
+
+- Nguồn và giấy phép: thời tiết Open-Meteo (CC BY 4.0, gói miễn phí chỉ cho mục đích phi thương mại); đất SoilGrids, ISRIC (CC BY 4.0); khí hậu TerraClimate 1996–2025; địa hình AWS Terrain Tiles; ảnh nền Esri, Maxar, Earthstar, OpenStreetMap, CARTO; vệ tinh NASA GIBS (MODIS, IMERG); lớp phủ đất Impact Observatory, Microsoft, Esri (CC BY 4.0); gió Windy. Ranh giới xã từ sapnhap.bando.com.vn, chỉ để định hướng. Cây trồng, sâu bệnh, mùa vụ: nguồn và ngày ghi tại từng mục.
+- Nội dung sâu bệnh **chưa được chuyên gia BVI duyệt**, có nhãn trên từng mục. Ngưỡng thích hợp cây trồng chỉ để tham khảo.
+- Không có vùng trồng, lô đất hay thông tin của nông hộ.
+- Chỉ thời tiết và ảnh vệ tinh tự cập nhật khi mở trang. Dữ liệu cây trồng, sâu bệnh, mùa vụ, đất **không** tự cập nhật.
+- Dựng lại: sửa trong dự án `farmbase-bando` (lưu trên máy, không nằm trong repo này), chạy `node tools/xuat-tinh/build.mjs`, rồi chép nội dung thư mục `ban-do-tinh/` vào `ban-do/`. Không sửa tay các file trong `ban-do/assets/`.
+
 ## Mã PIN
 
 Vào trang cần nhập mã PIN. Dữ liệu trong repo đã được mã hoá theo mã PIN (AES-GCM, khoá sinh bằng PBKDF2), nên không đọc được nếu không có PIN. Mã PIN không được lưu trong repo. Muốn đổi PIN thì chạy lại lệnh cập nhật dữ liệu với PIN mới.
