@@ -53,6 +53,14 @@ Vào trang cần nhập mã PIN. Dữ liệu trong repo đã được mã hoá t
 
 Mã chỉ có ở nguồn Việt Nam, không có trên Chinaport, được ghi là "Mới có mã nội địa".
 
+## Đồng bộ Chinaport hằng tuần
+
+GitHub Actions (`.github/workflows/dong-bo-chinaport.yml`) chạy mỗi **thứ Hai 00h00 giờ Việt Nam**: tải toàn bộ danh sách Việt Nam trên [Chinaport](https://scintl.chinaport.gov.cn/aprwebserver/pages/apr/public/html/companyList.html) (nhóm thực vật), cập nhật mã GACC, trạng thái (hiệu lực, tạm dừng), ngày hiệu lực, sản phẩm bị tạm dừng; thêm mã GACC mới xuất hiện; ghi chú mã không còn trên Chinaport. Dữ liệu txng.mae, ppd.gov.vn đã có giữ nguyên. Script: `tools/dong_bo_chinaport.py`.
+
+- Cần secret `MA_PIN` (mã PIN của trang) trong Settings > Secrets and variables > Actions. Mã PIN không ghi vào repo.
+- Chạy ngay: tab Actions > "Đồng bộ Chinaport hằng tuần" > Run workflow.
+- Script dừng, không ghi, nếu sai mã PIN, không tải đủ dữ liệu, hoặc Chinaport trả ít hơn 80% số mã đang có.
+
 ## Cập nhật dữ liệu
 
 1. Tải lại dữ liệu và làm file Excel tổng hợp (sheet "Tổng hợp mã", "Chinaport - đã duyệt GACC", "Đối chiếu ppd", "Đối chiếu txng.mae").
