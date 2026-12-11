@@ -1,0 +1,42 @@
+name: Đồng bộ Chinaport hằng tuần
+
+# Mỗi thứ Hai 00h00 giờ Việt Nam (17h00 UTC Chủ nhật). Bấm "Run workflow" để chạy ngay.
+on:
+  schedule:
+    - cron: '0 17 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dong-bo-chinaport
+  cancel-in-progress: false
+
+jobs:
+  dong-bo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install cryptography==44.0.0
+      - name: Tải Chinaport, cập nhật dữ liệu đã mã hoá
+        id: db
+        env:
+          MA_PIN: ${{ secrets.MA_PIN }}
+        run: python3 tools/dong_bo_chinaport.py
+      - name: Commit nếu có thay đổi
+        env:
+          TOM_TAT: ${{ steps.db.outputs.tom_tat }}
+        run: |
+          echo "### Đồng bộ Chinaport" >> "$GITHUB_STEP_SUMMARY"
+          echo "$TOM_TAT" >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "Dong bo Chinaport"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ma_so.enc.json
+          if git diff --cached --quiet; then echo "Không có thay đổi"; exit 0; fi
+          git commit -m "Đồng bộ Chinaport $(TZ=Asia/Ho_Chi_Minh date +%d/%m/%Y): $TOM_TAT"
+          git push
