@@ -39,6 +39,7 @@ Trang riêng, độc lập, không cần mã PIN: `ban-do/index.html`. Bản đ�
 - Nguồn và giấy phép: thời tiết Open-Meteo (CC BY 4.0, gói miễn phí chỉ cho mục đích phi thương mại); đất SoilGrids, ISRIC (CC BY 4.0); khí hậu TerraClimate 1996–2025; địa hình AWS Terrain Tiles; ảnh nền Esri, Maxar, Earthstar, OpenStreetMap, CARTO; vệ tinh NASA GIBS (MODIS, IMERG); lớp phủ đất Impact Observatory, Microsoft, Esri (CC BY 4.0); gió Windy. Ranh giới xã từ sapnhap.bando.com.vn, chỉ để định hướng. Cây trồng, sâu bệnh, mùa vụ: nguồn và ngày ghi tại từng mục.
 - Nội dung sâu bệnh **chưa được chuyên gia BVI duyệt**, có nhãn trên từng mục. Ngưỡng thích hợp cây trồng chỉ để tham khảo.
 - Không có vùng trồng, lô đất hay thông tin của nông hộ.
+- "Vị trí của tôi": lấy vị trí khi người xem cho phép, hiện chấm xanh kèm sai số và tự cập nhật; lần sau tự lấy vị trí, trừ khi đã bấm Tắt. Trang không lưu vị trí trên máy chủ; tọa độ chỉ gửi tới Open-Meteo để lấy thời tiết, ảnh nền quanh điểm đó tải từ nhà cung cấp bản đồ.
 - Chỉ thời tiết và ảnh vệ tinh tự cập nhật khi mở trang. Dữ liệu cây trồng, sâu bệnh, mùa vụ, đất **không** tự cập nhật.
 - Dựng lại: sửa trong dự án `farmbase-bando` (lưu trên máy, không nằm trong repo này), chạy `node tools/xuat-tinh/build.mjs`, rồi chép nội dung thư mục `ban-do-tinh/` vào `ban-do/`. Không sửa tay các file trong `ban-do/assets/`.
 
